@@ -1,0 +1,6 @@
+{"level":"info","message":"GET /health","durationMs":0}
+{"level":"warn","message":"Slow query","durationMs":850}
+{"level":"error","message":"Connection lost"}
+{"level":"info","message":"Listening on port 3000"}
+{"level":"debug","message":"Cache lookup"}
+{"level":"warn","message":42}

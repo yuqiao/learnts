@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript 起点诊断 · learnts</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #172f32; --muted: #536763; --line: #ccd7d0; --green: #096352;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body {
+    margin: 0; background: #f6f6ef; color: var(--ink);
+    font: 16px/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  main { width: min(100% - 48px, 1010px); margin: 32px auto 48px }
+  header, footer, .row { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+  header { padding-bottom: 15px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 14px }
+  .brand { font: bold 18px var(--mono); color: var(--green); letter-spacing: -.6px }
+  .brand b { padding: 4px 8px; background: var(--green); color: #d6f698; border-radius: 5px }
+  h1 { font-size: clamp(28px,4.6vw,44px); line-height: 1.24; margin: 36px 0 10px; letter-spacing: -.04em }
+  p { margin: 0; color: var(--muted) }
+  nav { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin: 28px 0 20px }
+  button {
+    color: var(--green); border: 1px solid var(--line); background: transparent;
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 9px 18px; border-radius: 8px;
+  }
+  button:hover:not(:disabled) { background: #e2ebe1 }
+  button:disabled { opacity: .45; cursor: default }
+  :focus-visible { outline: 3px solid #3e9389; outline-offset: 3px }
+  nav button {
+    border: 0; border-top: 3px solid var(--line); color: var(--muted); border-radius: 0;
+    text-align: left; padding: 10px 5px; font-size: 14px; position: relative;
+  }
+  nav button[aria-current=step] { border-color: var(--green); color: var(--green); background: #e6eee2 }
+  nav span { font: bold 14px var(--mono); margin-right: 10px }
+  nav button.done::after { content: '✓'; color: var(--green); position: absolute; top: 10px; right: 6px }
+  article {
+    display: grid; grid-template-columns: 1.03fr 1fr; background: white; border-radius: 14px;
+    box-shadow: 0 3px 12px #19342c08; border: 1px solid var(--line); overflow: hidden;
+  }
+  section { background: #152f33; padding: 30px 28px; color: #e0eee9; min-width: 0 }
+  .filename { font: 13px var(--mono); color: #a6c2bd; margin-bottom: 16px }
+  .filename::before { content: 'JS'; background: #d6f698; color: #1c3639; font-weight: bold; padding: 2px 4px; margin-right: 9px; border-radius: 3px }
+  pre { font: 15px/1.85 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 20px }
+  pre:last-child { margin-bottom: 0 }
+  code { font-family: inherit }
+  code b { font-weight: inherit; color: #9ad2ff }
+  code i { font-style: normal; color: #dcf6a9 }
+  .answer { padding: 28px; min-width: 0 }
+  .kicker { font: bold 13px var(--mono); color: var(--green) }
+  h2 { margin: 10px 0 18px; font-size: 20px; line-height: 1.55 }
+  textarea {
+    display: block; background: #fafbf8; padding: 14px; font: inherit; color: inherit; width: 100%;
+    border: 1px solid #bacdc2; border-radius: 8px; min-height: 146px; resize: vertical;
+  }
+  textarea::placeholder { color: #63756e }
+  .answer .row { margin-top: 18px }
+  .primary { color: white; border-color: var(--green); background: var(--green) }
+  .primary:hover:not(:disabled) { background: #124f45 }
+  footer { margin-top: 14px; font-size: 13px; color: var(--muted) }
+  .text { padding: 6px 0; font-size: 14px; border: none; text-decoration: underline; text-underline-offset: 4px }
+  dialog { border: none; border-radius: 14px; color: var(--ink); width: min(540px, 93%); padding: 24px }
+  dialog::backdrop { background: #142e3388 }
+  dialog h2 { margin-top: 0 }
+  dialog textarea { margin: 15px 0; min-height: 170px }
+  dialog p { font-size: 14px }
+  @media (max-width: 760px) {
+    main { width: min(100% - 28px, 550px); margin-top: 18px }
+    h1 { margin-top: 20px }
+    nav { gap: 5px; margin: 18px 0 10px }
+    nav button { font-size: 13px; padding: 5px 2px }
+    nav button.done::after { top: 2px; right: 4px }
+    nav span { display: block; margin: 0 0 2px }
+    article { grid-template-columns: 1fr }
+    section, .answer { padding: 18px }
+    pre { font-size: clamp(12px,3.4vw,15px); line-height: 1.65 }
+    h2 { font-size: 18px; margin: 5px 0 12px }
+    textarea { min-height: 112px }
+    footer { align-items: baseline }
+    .text { flex-shrink: 0 }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><b>&gt;_</b> learnts</div>
+    <span>日志分析器　/　课前诊断</span>
+  </header>
+  <h1>JavaScript 起点诊断</h1>
+  <p>约 10 分钟，共 4 题。先不运行代码，写下你预测的输出和理由。没把握的地方可以写「不确定」。</p>
+  <nav aria-label="选择题目">
+    <button aria-current="step"><span>01</span>对象与数组</button>
+    <button><span>02</span>缺省值</button>
+    <button><span>03</span>异步顺序</button>
+    <button><span>04</span>ES 模块</button>
+  </nav>
+  <article>
+    <section data-question="最后一行会打印什么？两次修改对原对象各有什么影响？">
+      <div class="filename">copy.mjs</div>
+      <pre><code><b>const</b> original = {
+  level: <i>"info"</i>,
+  tags: [<i>"api"</i>]
+};
+<b>const</b> copy = { ...original };
+
+copy.level = <i>"warn"</i>;
+copy.tags.push(<i>"slow"</i>);
+
+console.log(
+  original.level,
+  original.tags.join(<i>","</i>)
+);</code></pre>
+    </section>
+
+    <section hidden data-question="这三行分别会打印什么？如果把 0 换成 null，哪些输出会变？">
+      <div class="filename">defaults.mjs</div>
+      <pre><code><b>const</b> row = { durationMs: 0 };
+
+console.log(row.durationMs || 100);
+console.log(row.durationMs ?? 100);
+console.log(
+  row.source?.name ?? <i>"local"</i>
+);</code></pre>
+    </section>
+
+    <section hidden data-question="四个字母的打印顺序是什么？调用 read() 后，执行权何时回到外层？">
+      <div class="filename">read.mjs</div>
+      <pre><code><b>async function</b> read() {
+  console.log(<i>"B"</i>);
+  <b>await</b> Promise.resolve();
+  console.log(<i>"C"</i>);
+}
+
+console.log(<i>"A"</i>);
+read();
+console.log(<i>"D"</i>);</code></pre>
+    </section>
+
+    <section hidden data-question="两个文件在同一目录。执行 node main.mjs 会打印什么？为什么？">
+      <div class="filename">stats.mjs</div>
+      <pre><code><b>export let</b> seen = 0;
+
+<b>export function</b> hit() {
+  seen += 1;
+}</code></pre>
+      <div class="filename">main.mjs</div>
+      <pre><code><b>import</b> { seen, hit }
+  <b>from</b> <i>"./stats.mjs"</i>;
+
+<b>const</b> before = seen;
+hit();
+console.log(before, seen);</code></pre>
+    </section>
+
+    <div class="answer">
+      <div class="kicker" id="number"></div>
+      <h2 aria-live="polite"><label for="draft" id="question"></label></h2>
+      <textarea id="draft" placeholder="我预测会输出…&#10;我的理由是…" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="prev">上一题</button>
+        <button id="next" class="primary">下一题 →</button>
+      </div>
+    </div>
+  </article>
+  <footer>
+    <span id="status" role="status"></span>
+    <button class="text" id="preview">查看答卷</button>
+  </footer>
+</main>
+<dialog aria-labelledby="review-title">
+  <h2 id="review-title">我的预测</h2>
+  <p>把答卷复制到项目对话里，教练会按你的推理安排下一步。未答的题可在对话中继续。</p>
+  <textarea readonly aria-label="答卷内容" id="report" rows="8"></textarea>
+  <div class="row">
+    <button id="back">返回检查</button>
+    <button id="copy" class="primary">复制答卷</button>
+  </div>
+  <p id="feedback" role="status"></p>
+</dialog>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const cards = [...document.querySelectorAll("section")];
+  const tabs = [...document.querySelectorAll("nav button")];
+  const key = "learnts.baseline.v1";
+  let index = 0;
+  let answers = cards.map(() => "");
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && Array.isArray(saved.answers) && saved.answers.length === cards.length
+        && saved.answers.every(a => typeof a === "string") && Number.isInteger(saved.index)
+        && cards[saved.index]) {
+      ({index, answers} = saved);
+    }
+  } catch { /* 浏览器禁用存储时，仍可答题和复制。 */ }
+
+  function save() {
+    const count = answers.filter(a => a.trim()).length;
+    let notice = "草稿保存在本浏览器";
+    try {
+      localStorage.setItem(key, JSON.stringify({index, answers}));
+    } catch {
+      notice = "无法存储，离开前请复制答卷";
+    }
+    $("#status").textContent = `已答 ${count} / ${cards.length}　${notice}`;
+    tabs.forEach((tab, i) => tab.classList.toggle("done", !!answers[i].trim()));
+  }
+
+  function show(i) {
+    index = i;
+    cards.forEach((card, n) => card.hidden = n !== i);
+    tabs.forEach((tab, n) => tab.setAttribute("aria-current", n === i ? "step" : "false"));
+    $("#number").textContent = `Q${i + 1} / ${cards.length}`;
+    $("#question").textContent = cards[i].dataset.question;
+    $("#draft").value = answers[i];
+    $("#prev").disabled = i === 0;
+    $("#next").textContent = i === cards.length - 1 ? "查看答卷" : "下一题 →";
+    save();
+  }
+
+  function review() {
+    $("#report").value = "JavaScript 起点诊断\n\n" + answers.map((answer, i) =>
+      `Q${i + 1} ${tabs[i].lastChild.textContent}\n${answer.trim() || "（未答）"}`
+    ).join("\n\n");
+    $("#feedback").textContent = "";
+    $("dialog").showModal();
+  }
+
+  $("#draft").oninput = event => {
+    answers[index] = event.target.value;
+    save();
+  };
+  tabs.forEach((tab, i) => tab.onclick = () => show(i));
+  $("#prev").onclick = () => show(index - 1);
+  $("#next").onclick = () => index === cards.length - 1 ? review() : show(index + 1);
+  $("#preview").onclick = review;
+  $("#back").onclick = () => $("dialog").close();
+  $("#copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("#report").value);
+      $("#feedback").textContent = "已复制，请粘贴到项目对话。";
+    } catch {
+      $("#report").select();
+      $("#feedback").textContent = "已选中答卷，请按 ⌘C 或 Ctrl+C 复制。";
+    }
+  };
+  show(index);
+</script>
+</body>
+</html>
